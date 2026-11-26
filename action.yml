@@ -1,0 +1,42 @@
+name: "UXLens Audit Gate"
+description: "Audit a deployed URL with UXLens and fail the check when the UX score drops below your threshold."
+author: "UXLens"
+branding:
+  icon: "eye"
+  color: "purple"
+
+inputs:
+  url:
+    description: "Full URL to audit (one URL, one audit)."
+    required: true
+  api_key:
+    description: "UXLens API key. Store it as a repository secret."
+    required: true
+  min_score:
+    description: "Fail the check when the score out of 10 is below this."
+    required: false
+    default: "7"
+  base_url:
+    description: "UXLens API base URL."
+    required: false
+    default: "https://www.uxlens.io"
+  timeout_minutes:
+    description: "How long to wait for the audit to finish."
+    required: false
+    default: "6"
+  fail_on_major:
+    description: "Fail when any major or critical finding with a measured value exists."
+    required: false
+    default: "false"
+
+outputs:
+  score:
+    description: "The UX score out of 10."
+  job_id:
+    description: "The UXLens audit job id."
+  majors:
+    description: "Count of major and critical findings."
+
+runs:
+  using: "node20"
+  main: "index.js"

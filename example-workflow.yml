@@ -1,0 +1,29 @@
+name: UX audit gate
+
+on:
+  deployment_status:
+
+jobs:
+  ux:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: UXLens audit
+        id: uxlens
+        uses: MisotheCod/uxlens-audit-action@v1
+        with:
+          url: ${{ github.event.deployment_status.environment_url }}
+          api_key: ${{ secrets.UXLENS_API_KEY }}
+          min_score: "7"
+          fail_on_major: "false"
+
+      - name: Report
+        if: always()
+        run: |
+          echo "score=${{ steps.uxlens.outputs.score }}"
+          echo "job=${{ steps.uxlens.outputs.job_id }}"
+          echo "https://www.uxlens.io/results?jobId=${{ steps.uxlens.outputs.job_id }}"
